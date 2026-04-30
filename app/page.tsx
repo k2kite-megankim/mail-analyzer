@@ -18,6 +18,10 @@ export default function Page() {
   const router = useRouter();
   const { savedInput, hydrated, savedFormData, saveInput } = useSavedInput();
 
+  // 다른 사주 모드 상태 — useState는 사용 전에 선언
+  const [showOtherForm, setShowOtherForm] = useState(false);
+  const [otherSubmitted, setOtherSubmitted] = useState(false);
+
   // 재방문: localStorage에 본인 입력이 있으면 즉시 action 재실행 (캐시 hit → 카드)
   useEffect(() => {
     if (hydrated && savedFormData && state.status === "idle") {
@@ -29,7 +33,10 @@ export default function Page() {
   useEffect(() => {
     if (state.status === "ok" && lastFormDataRef.current && !savedInput) {
       const fd = lastFormDataRef.current;
-      const birthDate = String(fd.get("birthDate") ?? "");
+      const birthYear = String(fd.get("birthYear") ?? "");
+      const birthMonth = String(fd.get("birthMonth") ?? "").padStart(2, "0");
+      const birthDay = String(fd.get("birthDay") ?? "").padStart(2, "0");
+      const birthDate = birthYear ? `${birthYear}-${birthMonth}-${birthDay}` : "";
       const name = String(fd.get("name") ?? "");
       if (birthDate && name) {
         saveInput({ birthDate, birthTime: null, name }, fd);
@@ -40,9 +47,10 @@ export default function Page() {
   const handleFormAction = useCallback(
     (formData: FormData) => {
       lastFormDataRef.current = formData;
+      if (showOtherForm) setOtherSubmitted(true);
       startTransition(() => action(formData));
     },
-    [action],
+    [action, showOtherForm],
   );
 
   const handleRetry = useCallback(() => {
@@ -55,15 +63,14 @@ export default function Page() {
     router.refresh();
   }, [router]);
 
-  // "다른 사주 보기" 모드: 빈 폼으로 전환. 본인 사주와 구분을 위해 별도 상태.
-  const [showOtherForm, setShowOtherForm] = useState(false);
-
   const handleShowOtherForm = useCallback(() => {
     setShowOtherForm(true);
+    setOtherSubmitted(false);
   }, []);
 
   const handleBackToSelf = useCallback(() => {
     setShowOtherForm(false);
+    setOtherSubmitted(false);
     if (savedFormData) startTransition(() => action(savedFormData));
   }, [savedFormData, action]);
 
@@ -71,11 +78,14 @@ export default function Page() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-8 px-4 py-12">
-      {state.status === "ok" && !showOtherForm ? (
-        // 본인 사주 카드
+      {pending ? (
+        <div className="flex flex-col items-center gap-4 text-muted-foreground">
+          <div className="size-10 animate-spin rounded-full border-4 border-current border-t-transparent" />
+          <p className="text-sm font-bold">사주 굴리는 중… ㅋ</p>
+        </div>
+      ) : state.status === "ok" && !showOtherForm ? (
         <SajuCard result={state.result} onOther={handleShowOtherForm} />
-      ) : showOtherForm && state.status === "ok" ? (
-        // 다른 사람 사주 카드
+      ) : showOtherForm && otherSubmitted && state.status === "ok" ? (
         <SajuCard
           result={state.result}
           onOther={handleShowOtherForm}
@@ -86,7 +96,6 @@ export default function Page() {
       ) : state.status === "rateLimited" ? (
         <LimitExceeded secondsUntilReset={state.secondsUntilReset} onBack={handleReset} />
       ) : (
-        // 입력 폼 (idle / error / showOtherForm)
         <SajuForm
           action={handleFormAction}
           pending={pending}

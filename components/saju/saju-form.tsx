@@ -35,7 +35,7 @@ export function SajuForm({ action, errors, pending, defaultValues }: Props) {
     <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
       <header className="text-center">
         <h1 className="text-2xl font-bold">웃긴 사주 ㅋㅋ</h1>
-        <p className="mt-1 text-xs text-muted-foreground">생일 알려주면 오늘 사주 봐줌</p>
+        <p className="mt-1 text-xs text-muted-foreground">안 믿는다면서 왜 여기 있어요 ㅎ</p>
       </header>
 
       <form action={action} className="flex flex-col gap-4">
