@@ -1,0 +1,50 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { SajuForm } from "./saju-form";
+
+describe("SajuForm", () => {
+  it("헤더 카피·세 입력 필드·제출 버튼이 모두 표시된다", () => {
+    render(<SajuForm action={vi.fn()} />);
+
+    expect(screen.getByRole("heading", { name: "웃긴 사주 ㅋㅋ" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/생일/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/태어난 시간/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/이름/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "사주 보기" })).toBeInTheDocument();
+  });
+
+  it("시간 period가 '모름'이면 hour 셀렉트가 비활성", () => {
+    render(<SajuForm action={vi.fn()} />);
+
+    const hourSelect = screen.getByLabelText("태어난 시 단위");
+    expect(hourSelect).toBeDisabled();
+  });
+
+  it("period를 오전/오후로 바꾸면 hour 셀렉트가 활성화된다", async () => {
+    const user = userEvent.setup();
+    render(<SajuForm action={vi.fn()} />);
+
+    const periodSelect = screen.getByLabelText(/태어난 시간/);
+    await user.selectOptions(periodSelect, "AM");
+
+    const hourSelect = screen.getByLabelText("태어난 시 단위");
+    expect(hourSelect).toBeEnabled();
+  });
+
+  it("폼 제출 시 action이 FormData로 호출된다", async () => {
+    const user = userEvent.setup();
+    const action = vi.fn();
+    render(<SajuForm action={action} />);
+
+    await user.type(screen.getByLabelText(/생일/), "1995-05-15");
+    await user.type(screen.getByLabelText(/이름/), "메건");
+    await user.click(screen.getByRole("button", { name: "사주 보기" }));
+
+    expect(action).toHaveBeenCalledOnce();
+    const formData = action.mock.calls[0][0] as FormData;
+    expect(formData.get("birthDate")).toBe("1995-05-15");
+    expect(formData.get("name")).toBe("메건");
+    expect(formData.get("birthTimePeriod")).toBe("");
+  });
+});
