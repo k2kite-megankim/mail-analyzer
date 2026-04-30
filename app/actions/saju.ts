@@ -1,6 +1,7 @@
 "use server";
 
 import { todayKST } from "@/lib/kst";
+import { validateSajuInput } from "@/services/validate-saju-input";
 import type { SajuActionState } from "@/types/saju";
 
 const MOCK_BODY = [
@@ -13,13 +14,16 @@ export async function createSaju(
   _prev: SajuActionState,
   formData: FormData,
 ): Promise<SajuActionState> {
-  const name = String(formData.get("name") ?? "").trim();
+  const validated = validateSajuInput(formData);
+  if (!validated.ok) {
+    return { status: "error", fieldErrors: validated.fieldErrors };
+  }
 
   return {
     status: "ok",
     result: {
       dateKST: todayKST(),
-      name: name || "익명",
+      name: validated.input.name,
       body: MOCK_BODY,
       luckyColor: "형광 핑크",
       todayFood: "마라탕",

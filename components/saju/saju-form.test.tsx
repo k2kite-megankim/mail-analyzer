@@ -47,4 +47,29 @@ describe("SajuForm", () => {
     expect(formData.get("name")).toBe("메건");
     expect(formData.get("birthTimePeriod")).toBe("");
   });
+
+  it("errors prop이 주어지면 각 필드 아래에 메시지가 표시된다", () => {
+    render(
+      <SajuForm
+        action={vi.fn()}
+        errors={{ birthDate: "미래에서 왔어? 생일 다시 봐", name: "이름은 10글자까지" }}
+      />,
+    );
+
+    expect(screen.getByText("미래에서 왔어? 생일 다시 봐")).toBeInTheDocument();
+    expect(screen.getByText("이름은 10글자까지")).toBeInTheDocument();
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
+  });
+
+  it("defaultValues prop으로 입력 필드가 미리 채워진다", () => {
+    render(
+      <SajuForm
+        action={vi.fn()}
+        defaultValues={{ birthDate: "1995-05-15", name: "메건" }}
+      />,
+    );
+
+    expect(screen.getByLabelText(/생일/)).toHaveValue("1995-05-15");
+    expect(screen.getByLabelText(/이름/)).toHaveValue("메건");
+  });
 });
