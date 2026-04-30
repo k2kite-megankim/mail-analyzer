@@ -53,7 +53,6 @@ export function SajuForm({ action, errors, pending, defaultValues }: Props) {
               defaultValue={defaults.year}
               className="w-20 text-center"
               aria-label="태어난 년도"
-              id="birthYear"
               aria-invalid={errors?.birthDate ? true : undefined}
               aria-describedby={errors?.birthDate ? "birthDate-error" : undefined}
               onChange={(e) => {

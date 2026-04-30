@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createSaju } from "@/app/actions/saju";
 import { SajuForm } from "@/components/saju/saju-form";
@@ -21,7 +21,7 @@ export default function Page() {
   // 재방문: localStorage에 본인 입력이 있으면 즉시 action 재실행 (캐시 hit → 카드)
   useEffect(() => {
     if (hydrated && savedFormData && state.status === "idle") {
-      action(savedFormData);
+      startTransition(() => action(savedFormData));
     }
   }, [hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -40,13 +40,15 @@ export default function Page() {
   const handleFormAction = useCallback(
     (formData: FormData) => {
       lastFormDataRef.current = formData;
-      action(formData);
+      startTransition(() => action(formData));
     },
     [action],
   );
 
   const handleRetry = useCallback(() => {
-    if (lastFormDataRef.current) action(lastFormDataRef.current);
+    if (lastFormDataRef.current) {
+      startTransition(() => action(lastFormDataRef.current!));
+    }
   }, [action]);
 
   const handleReset = useCallback(() => {
@@ -62,25 +64,29 @@ export default function Page() {
 
   const handleBackToSelf = useCallback(() => {
     setShowOtherForm(false);
-    // 저장된 본인 입력으로 재조회 (캐시 hit → 즉시 카드)
-    if (savedFormData) action(savedFormData);
+    if (savedFormData) startTransition(() => action(savedFormData));
   }, [savedFormData, action]);
 
   if (!hydrated) return null;
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-8 px-4 py-12">
-      {state.status === "ok" ? (
+      {state.status === "ok" && !showOtherForm ? (
+        // 본인 사주 카드
+        <SajuCard result={state.result} onOther={handleShowOtherForm} />
+      ) : showOtherForm && state.status === "ok" ? (
+        // 다른 사람 사주 카드
         <SajuCard
           result={state.result}
           onOther={handleShowOtherForm}
-          onBack={showOtherForm && savedInput ? handleBackToSelf : undefined}
+          onBack={savedInput ? handleBackToSelf : undefined}
         />
       ) : state.status === "failure" ? (
         <LlmFailure onRetry={handleRetry} onReset={handleReset} />
       ) : state.status === "rateLimited" ? (
         <LimitExceeded secondsUntilReset={state.secondsUntilReset} onBack={handleReset} />
       ) : (
+        // 입력 폼 (idle / error / showOtherForm)
         <SajuForm
           action={handleFormAction}
           pending={pending}
