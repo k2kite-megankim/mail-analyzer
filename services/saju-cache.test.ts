@@ -29,6 +29,7 @@ const RESULT: SajuResult = {
   body: ["테스트"],
   luckyColor: "파랑",
   todayFood: "라면",
+  todayMusic: "aespa - Supernova",
   avoid: "늦잠",
   summary: "오늘도 화이팅",
 };

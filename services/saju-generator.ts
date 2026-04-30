@@ -12,6 +12,7 @@ const SajuResultSchema = z.object({
     .describe("3~5개 문장, MZ 밈 톤, 각 문장 30자 이내"),
   luckyColor: z.string().describe("행운의 색 — 예: 형광 핑크"),
   todayFood: z.string().describe("오늘의 음식 — 예: 마라탕"),
+  todayMusic: z.string().describe("오늘의 음악 — 아티스트 + 곡명, 예: NewJeans - Hype Boy"),
   avoid: z.string().describe("피해야 할 것 — 예: 카톡 답장 미루기"),
   summary: z.string().describe("한 줄 요약 펀치라인, 20자 이내"),
 });
@@ -49,6 +50,7 @@ export async function generateSaju(input: SajuInput): Promise<SajuResult> {
     body: object.body,
     luckyColor: object.luckyColor,
     todayFood: object.todayFood,
+    todayMusic: object.todayMusic,
     avoid: object.avoid,
     summary: object.summary,
   };

@@ -12,6 +12,7 @@ vi.mock("ai", () => ({
       ],
       luckyColor: "형광 핑크",
       todayFood: "마라탕",
+      todayMusic: "NewJeans - Hype Boy",
       avoid: "카톡 답장 미루기",
       summary: "동쪽 카페 ㄱㄱ",
     },
@@ -46,6 +47,7 @@ describe("generateSaju", () => {
     expect(result.body).toHaveLength(3);
     expect(result.luckyColor).toBeTruthy();
     expect(result.todayFood).toBeTruthy();
+    expect(result.todayMusic).toBeTruthy();
     expect(result.avoid).toBeTruthy();
     expect(result.summary).toBeTruthy();
   });

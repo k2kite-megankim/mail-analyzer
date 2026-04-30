@@ -1,4 +1,4 @@
-import { Palette, Utensils, XCircle, Sparkles, ArrowLeft } from "lucide-react";
+import { Palette, Utensils, Music, XCircle, Sparkles, ArrowLeft } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -35,6 +35,10 @@ export function SajuCard({ result, onOther, onBack }: Props) {
             <Badge variant="secondary" className="gap-1.5">
               <Utensils className="size-3" />
               <span>오늘의 음식 · {result.todayFood}</span>
+            </Badge>
+            <Badge variant="secondary" className="gap-1.5">
+              <Music className="size-3" />
+              <span>오늘의 음악 · {result.todayMusic}</span>
             </Badge>
             <Badge variant="secondary" className="gap-1.5">
               <XCircle className="size-3" />

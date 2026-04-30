@@ -15,6 +15,7 @@ export type SajuResult = {
   body: string[];
   luckyColor: string;
   todayFood: string;
+  todayMusic: string;
   avoid: string;
   summary: string;
 };

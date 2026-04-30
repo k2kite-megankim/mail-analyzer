@@ -13,6 +13,7 @@ const sampleResult: SajuResult = {
   ],
   luckyColor: "형광 핑크",
   todayFood: "마라탕",
+  todayMusic: "NewJeans - Hype Boy",
   avoid: "카톡 답장 미루기",
   summary: "동쪽 근처 카페 ㄱㄱ",
 };
@@ -37,6 +38,8 @@ describe("SajuCard", () => {
     expect(screen.getByText(/형광 핑크/)).toBeInTheDocument();
     expect(screen.getByText(/오늘의 음식/)).toBeInTheDocument();
     expect(screen.getByText(/마라탕/)).toBeInTheDocument();
+    expect(screen.getByText(/오늘의 음악/)).toBeInTheDocument();
+    expect(screen.getByText(/Hype Boy/)).toBeInTheDocument();
     expect(screen.getByText(/피해야 할 것/)).toBeInTheDocument();
     expect(screen.getByText(/카톡 답장 미루기/)).toBeInTheDocument();
   });
