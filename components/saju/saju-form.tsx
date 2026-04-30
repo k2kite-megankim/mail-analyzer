@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,8 +19,17 @@ type Props = {
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 
+function parseBirthDate(dateStr?: string) {
+  if (!dateStr) return { year: "", month: "", day: "" };
+  const [y, m, d] = dateStr.split("-");
+  return { year: y ?? "", month: m ?? "", day: d ?? "" };
+}
+
 export function SajuForm({ action, errors, pending, defaultValues }: Props) {
   const [period, setPeriod] = useState<"" | "AM" | "PM">("");
+  const defaults = parseBirthDate(defaultValues?.birthDate);
+  const monthRef = useRef<HTMLInputElement>(null);
+  const dayRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
@@ -31,17 +40,59 @@ export function SajuForm({ action, errors, pending, defaultValues }: Props) {
 
       <form action={action} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="birthDate" className="text-xs text-muted-foreground">
-            생일
-          </Label>
-          <Input
-            id="birthDate"
-            name="birthDate"
-            type="date"
-            defaultValue={defaultValues?.birthDate}
-            aria-invalid={errors?.birthDate ? true : undefined}
-            aria-describedby={errors?.birthDate ? "birthDate-error" : undefined}
-          />
+          <Label className="text-xs text-muted-foreground">생일</Label>
+          <div className="flex items-center gap-1.5">
+            <Input
+              id="birthYear"
+              name="birthYear"
+              type="number"
+              inputMode="numeric"
+              placeholder="1995"
+              min={1900}
+              max={new Date().getFullYear()}
+              defaultValue={defaults.year}
+              className="w-20 text-center"
+              aria-label="태어난 년도"
+              id="birthYear"
+              aria-invalid={errors?.birthDate ? true : undefined}
+              aria-describedby={errors?.birthDate ? "birthDate-error" : undefined}
+              onChange={(e) => {
+                if (e.target.value.length === 4) monthRef.current?.focus();
+              }}
+            />
+            <span className="text-sm text-muted-foreground">년</span>
+            <Input
+              ref={monthRef}
+              name="birthMonth"
+              type="number"
+              inputMode="numeric"
+              placeholder="05"
+              min={1}
+              max={12}
+              defaultValue={defaults.month}
+              className="w-14 text-center"
+              id="birthMonth"
+              aria-label="태어난 월"
+              onChange={(e) => {
+                if (e.target.value.length === 2) dayRef.current?.focus();
+              }}
+            />
+            <span className="text-sm text-muted-foreground">월</span>
+            <Input
+              ref={dayRef}
+              name="birthDay"
+              type="number"
+              inputMode="numeric"
+              placeholder="15"
+              min={1}
+              max={31}
+              defaultValue={defaults.day}
+              className="w-14 text-center"
+              id="birthDay"
+              aria-label="태어난 일"
+            />
+            <span className="text-sm text-muted-foreground">일</span>
+          </div>
           {errors?.birthDate && (
             <p id="birthDate-error" className="text-xs font-bold" role="alert">
               {errors.birthDate}

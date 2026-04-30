@@ -8,7 +8,7 @@ describe("SajuForm", () => {
     render(<SajuForm action={vi.fn()} />);
 
     expect(screen.getByRole("heading", { name: "웃긴 사주 ㅋㅋ" })).toBeInTheDocument();
-    expect(screen.getByLabelText(/생일/)).toBeInTheDocument();
+    expect(screen.getByLabelText("태어난 년도")).toBeInTheDocument();
     expect(screen.getByLabelText(/태어난 시간/)).toBeInTheDocument();
     expect(screen.getByLabelText(/이름/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "사주 보기" })).toBeInTheDocument();
@@ -37,13 +37,17 @@ describe("SajuForm", () => {
     const action = vi.fn();
     render(<SajuForm action={action} />);
 
-    await user.type(screen.getByLabelText(/생일/), "1995-05-15");
+    await user.type(screen.getByLabelText("태어난 년도"), "1995");
+    await user.type(screen.getByLabelText("태어난 월"), "5");
+    await user.type(screen.getByLabelText("태어난 일"), "15");
     await user.type(screen.getByLabelText(/이름/), "메건");
     await user.click(screen.getByRole("button", { name: "사주 보기" }));
 
     expect(action).toHaveBeenCalledOnce();
     const formData = action.mock.calls[0][0] as FormData;
-    expect(formData.get("birthDate")).toBe("1995-05-15");
+    expect(formData.get("birthYear")).toBe("1995");
+    expect(formData.get("birthMonth")).toBe("5");
+    expect(formData.get("birthDay")).toBe("15");
     expect(formData.get("name")).toBe("메건");
     expect(formData.get("birthTimePeriod")).toBe("");
   });
@@ -69,7 +73,9 @@ describe("SajuForm", () => {
       />,
     );
 
-    expect(screen.getByLabelText(/생일/)).toHaveValue("1995-05-15");
+    expect(screen.getByLabelText("태어난 년도")).toHaveValue(1995);
+    expect(screen.getByLabelText("태어난 월")).toHaveValue(5);
+    expect(screen.getByLabelText("태어난 일")).toHaveValue(15);
     expect(screen.getByLabelText(/이름/)).toHaveValue("메건");
   });
 });

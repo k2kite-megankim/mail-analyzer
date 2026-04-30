@@ -8,7 +8,13 @@ export type ValidationResult =
   | { ok: false; fieldErrors: Partial<Record<keyof SajuInput, string>> };
 
 export function validateSajuInput(formData: FormData): ValidationResult {
-  const birthDate = String(formData.get("birthDate") ?? "").trim();
+  // 년/월/일 세 칸 → YYYY-MM-DD 조합
+  const birthYear = String(formData.get("birthYear") ?? formData.get("birthDate") ?? "").trim();
+  const birthMonth = String(formData.get("birthMonth") ?? "").trim().padStart(2, "0");
+  const birthDay = String(formData.get("birthDay") ?? "").trim().padStart(2, "0");
+  const birthDate = birthYear && birthMonth !== "00" && birthDay !== "00"
+    ? `${birthYear}-${birthMonth}-${birthDay}`
+    : birthYear; // fallback: birthDate 직접 넘긴 경우 (테스트용)
   const periodRaw = String(formData.get("birthTimePeriod") ?? "").trim();
   const hourRaw = String(formData.get("birthTimeHour") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
