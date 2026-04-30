@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useRef } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { createSaju } from "@/app/actions/saju";
 import { SajuForm } from "@/components/saju/saju-form";
 import { SajuCard } from "@/components/saju/saju-card";
 import { LlmFailure } from "@/components/saju/llm-failure";
-import { useSavedInput } from "@/hooks/use-saved-input";
 import { LimitExceeded } from "@/components/saju/limit-exceeded";
+import { useSavedInput } from "@/hooks/use-saved-input";
 import type { SajuActionState } from "@/types/saju";
 
 const INITIAL: SajuActionState = { status: "idle" };
@@ -23,33 +23,6 @@ export default function Page() {
     }
   }, [hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const wrappedAction = useCallback(
-    (formData: FormData) => {
-      lastFormDataRef.current = formData;
-      action(formData);
-    },
-    [action],
-  );
-
-  const handleRetry = useCallback(() => {
-    if (lastFormDataRef.current) {
-      action(lastFormDataRef.current);
-    }
-  }, [action]);
-
-  const handleReset = useCallback(() => {
-    window.location.reload();
-  }, []);
-
-  // 폼 제출 성공 시 localStorage 저장
-  const handleFormAction = useCallback(
-    (formData: FormData) => {
-      lastFormDataRef.current = formData;
-      action(formData);
-    },
-    [action],
-  );
-
   // state.ok로 전환되면 입력을 저장 (savedInput이 아직 없을 때)
   useEffect(() => {
     if (state.status === "ok" && lastFormDataRef.current && !savedInput) {
@@ -62,12 +35,45 @@ export default function Page() {
     }
   }, [state.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const handleFormAction = useCallback(
+    (formData: FormData) => {
+      lastFormDataRef.current = formData;
+      action(formData);
+    },
+    [action],
+  );
+
+  const handleRetry = useCallback(() => {
+    if (lastFormDataRef.current) action(lastFormDataRef.current);
+  }, [action]);
+
+  const handleReset = useCallback(() => {
+    window.location.reload();
+  }, []);
+
+  // "다른 사주 보기" 모드: 빈 폼으로 전환. 본인 사주와 구분을 위해 별도 상태.
+  const [showOtherForm, setShowOtherForm] = useState(false);
+
+  const handleShowOtherForm = useCallback(() => {
+    setShowOtherForm(true);
+  }, []);
+
+  const handleBackToSelf = useCallback(() => {
+    setShowOtherForm(false);
+    // 저장된 본인 입력으로 재조회 (캐시 hit → 즉시 카드)
+    if (savedFormData) action(savedFormData);
+  }, [savedFormData, action]);
+
   if (!hydrated) return null;
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-8 px-4 py-12">
       {state.status === "ok" ? (
-        <SajuCard result={state.result} />
+        <SajuCard
+          result={state.result}
+          onOther={handleShowOtherForm}
+          onBack={showOtherForm && savedInput ? handleBackToSelf : undefined}
+        />
       ) : state.status === "failure" ? (
         <LlmFailure onRetry={handleRetry} onReset={handleReset} />
       ) : state.status === "rateLimited" ? (
@@ -78,7 +84,7 @@ export default function Page() {
           pending={pending}
           errors={state.status === "error" ? state.fieldErrors : undefined}
           defaultValues={
-            savedInput
+            !showOtherForm && savedInput
               ? { birthDate: savedInput.birthDate, name: savedInput.name }
               : undefined
           }
