@@ -6,6 +6,7 @@ import { SajuForm } from "@/components/saju/saju-form";
 import { SajuCard } from "@/components/saju/saju-card";
 import { LlmFailure } from "@/components/saju/llm-failure";
 import { useSavedInput } from "@/hooks/use-saved-input";
+import { LimitExceeded } from "@/components/saju/limit-exceeded";
 import type { SajuActionState } from "@/types/saju";
 
 const INITIAL: SajuActionState = { status: "idle" };
@@ -69,6 +70,8 @@ export default function Page() {
         <SajuCard result={state.result} />
       ) : state.status === "failure" ? (
         <LlmFailure onRetry={handleRetry} onReset={handleReset} />
+      ) : state.status === "rateLimited" ? (
+        <LimitExceeded secondsUntilReset={state.secondsUntilReset} onBack={handleReset} />
       ) : (
         <SajuForm
           action={handleFormAction}

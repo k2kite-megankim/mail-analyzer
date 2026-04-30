@@ -23,4 +23,5 @@ export type SajuActionState =
   | { status: "idle" }
   | { status: "ok"; result: SajuResult }
   | { status: "error"; fieldErrors: Partial<Record<keyof SajuInput, string>> }
-  | { status: "failure" };
+  | { status: "failure" }
+  | { status: "rateLimited"; secondsUntilReset: number };
