@@ -10,7 +10,12 @@ import type { SajuActionState } from "@/types/saju";
 async function getClientIp(): Promise<string> {
   try {
     const hdrs = await headers();
-    return hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    // Vercel이 주입하는 실제 클라이언트 IP. x-forwarded-for는 클라이언트 조작 가능.
+    return (
+      hdrs.get("x-real-ip") ??
+      hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "unknown"
+    );
   } catch {
     return "unknown";
   }

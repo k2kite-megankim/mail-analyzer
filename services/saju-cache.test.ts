@@ -34,8 +34,8 @@ const RESULT: SajuResult = {
 };
 
 describe("getCachedSaju", () => {
-  it("캐시 hit 시 파싱된 SajuResult를 반환한다", async () => {
-    mockGet.mockResolvedValue(JSON.stringify(RESULT));
+  it("캐시 hit 시 SajuResult를 반환한다", async () => {
+    mockGet.mockResolvedValue(RESULT);
     const { getCachedSaju } = await import("./saju-cache");
 
     const result = await getCachedSaju(INPUT);
@@ -64,14 +64,14 @@ describe("getCachedSaju", () => {
 });
 
 describe("setCachedSaju", () => {
-  it("JSON 직렬화 + TTL(ex)과 함께 Redis set을 호출한다", async () => {
+  it("SajuResult 객체 + TTL(ex)과 함께 Redis set을 호출한다", async () => {
     mockSet.mockResolvedValue("OK");
     const { setCachedSaju } = await import("./saju-cache");
 
     await setCachedSaju(INPUT, RESULT);
     expect(mockSet).toHaveBeenCalledOnce();
     const [, value, opts] = mockSet.mock.calls[0];
-    expect(JSON.parse(value)).toEqual(RESULT);
+    expect(value).toEqual(RESULT);
     expect(opts).toHaveProperty("ex");
     expect(opts.ex).toBeGreaterThan(0);
   });

@@ -1,6 +1,7 @@
 import { Hourglass, Clock, ArrowLeft } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { DAILY_SAJU_LIMIT } from "@/config/saju";
 
 type Props = {
   secondsUntilReset: number;
@@ -20,7 +21,7 @@ export function LimitExceeded({ secondsUntilReset, onBack }: Props) {
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
           <Hourglass className="size-8 text-muted-foreground" />
           <p className="text-base font-bold leading-snug">
-            오늘은 5명까지만 봤어 ㅋㅋ
+            오늘은 {DAILY_SAJU_LIMIT}명까지만 봤어 ㅋㅋ
             <br />
             내일 자정 지나면 또 와
           </p>

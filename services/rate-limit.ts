@@ -1,23 +1,28 @@
+import { Ratelimit } from "@upstash/ratelimit";
 import { getRedis } from "@/lib/upstash";
-import { todayKST, secondsUntilNextMidnightKST } from "@/lib/kst";
+import { secondsUntilNextMidnightKST } from "@/lib/kst";
+import { DAILY_SAJU_LIMIT } from "@/config/saju";
 
-const LIMIT = 5;
+let _ratelimit: Ratelimit | null = null;
+
+function getRatelimit(): Ratelimit {
+  if (!_ratelimit) {
+    _ratelimit = new Ratelimit({
+      redis: getRedis(),
+      limiter: Ratelimit.fixedWindow(DAILY_SAJU_LIMIT, "1 d"),
+      prefix: "saju",
+    });
+  }
+  return _ratelimit;
+}
 
 export type RateLimitResult =
   | { allowed: true }
   | { allowed: false; secondsUntilReset: number };
 
 export async function checkRateLimit(ip: string): Promise<RateLimitResult> {
-  const key = `rl:saju:${todayKST()}:${ip}`;
-  const redis = getRedis();
-
-  const count = await redis.incr(key);
-  if (count === 1) {
-    // 첫 증가 시 TTL을 설정한다 (KST 자정 + 1시간)
-    await redis.expire(key, secondsUntilNextMidnightKST() + 3600);
-  }
-
-  if (count > LIMIT) {
+  const { success } = await getRatelimit().limit(ip);
+  if (!success) {
     return { allowed: false, secondsUntilReset: secondsUntilNextMidnightKST() };
   }
   return { allowed: true };

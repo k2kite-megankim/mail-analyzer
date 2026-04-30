@@ -1,11 +1,19 @@
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 
-const mockIncr = vi.fn();
-const mockExpire = vi.fn();
+const mockLimit = vi.fn();
 
-vi.mock("@/lib/upstash", () => ({
-  getRedis: () => ({ incr: mockIncr, expire: mockExpire }),
+vi.mock("@upstash/ratelimit", () => ({
+  Ratelimit: Object.assign(
+    class {
+      limit = mockLimit;
+    },
+    {
+      fixedWindow: vi.fn(() => "fixed-window-limiter"),
+    },
+  ),
 }));
+
+vi.mock("@/lib/upstash", () => ({ getRedis: () => ({}) }));
 
 beforeAll(() => {
   vi.useFakeTimers();
@@ -13,21 +21,20 @@ beforeAll(() => {
 });
 afterAll(() => vi.useRealTimers());
 beforeEach(() => {
-  mockIncr.mockReset();
-  mockExpire.mockReset();
+  mockLimit.mockReset();
 });
 
 describe("checkRateLimit", () => {
-  it("카운트가 5 이하면 allowed: true를 반환한다", async () => {
-    mockIncr.mockResolvedValue(3);
+  it("success:true면 allowed:true를 반환한다", async () => {
+    mockLimit.mockResolvedValue({ success: true });
     const { checkRateLimit } = await import("./rate-limit");
 
     const result = await checkRateLimit("1.2.3.4");
     expect(result.allowed).toBe(true);
   });
 
-  it("카운트가 6 이상이면 allowed: false + secondsUntilReset을 반환한다", async () => {
-    mockIncr.mockResolvedValue(6);
+  it("success:false면 allowed:false + secondsUntilReset을 반환한다", async () => {
+    mockLimit.mockResolvedValue({ success: false });
     const { checkRateLimit } = await import("./rate-limit");
 
     const result = await checkRateLimit("1.2.3.4");
@@ -37,22 +44,11 @@ describe("checkRateLimit", () => {
     }
   });
 
-  it("첫 증가(count=1) 시 expire를 호출해 TTL을 설정한다", async () => {
-    mockIncr.mockResolvedValue(1);
-    mockExpire.mockResolvedValue(1);
+  it("limit 호출에 IP를 식별자로 전달한다", async () => {
+    mockLimit.mockResolvedValue({ success: true });
     const { checkRateLimit } = await import("./rate-limit");
 
-    await checkRateLimit("1.2.3.4");
-    expect(mockExpire).toHaveBeenCalledOnce();
-    const [, ttl] = mockExpire.mock.calls[0];
-    expect(ttl).toBeGreaterThan(0);
-  });
-
-  it("count>1이면 expire를 호출하지 않는다", async () => {
-    mockIncr.mockResolvedValue(3);
-    const { checkRateLimit } = await import("./rate-limit");
-
-    await checkRateLimit("1.2.3.4");
-    expect(mockExpire).not.toHaveBeenCalled();
+    await checkRateLimit("192.168.0.1");
+    expect(mockLimit).toHaveBeenCalledWith("192.168.0.1");
   });
 });

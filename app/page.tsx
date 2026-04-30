@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createSaju } from "@/app/actions/saju";
 import { SajuForm } from "@/components/saju/saju-form";
 import { SajuCard } from "@/components/saju/saju-card";
@@ -14,6 +15,7 @@ const INITIAL: SajuActionState = { status: "idle" };
 export default function Page() {
   const [state, action, pending] = useActionState(createSaju, INITIAL);
   const lastFormDataRef = useRef<FormData | null>(null);
+  const router = useRouter();
   const { savedInput, hydrated, savedFormData, saveInput } = useSavedInput();
 
   // 재방문: localStorage에 본인 입력이 있으면 즉시 action 재실행 (캐시 hit → 카드)
@@ -48,8 +50,8 @@ export default function Page() {
   }, [action]);
 
   const handleReset = useCallback(() => {
-    window.location.reload();
-  }, []);
+    router.refresh();
+  }, [router]);
 
   // "다른 사주 보기" 모드: 빈 폼으로 전환. 본인 사주와 구분을 위해 별도 상태.
   const [showOtherForm, setShowOtherForm] = useState(false);
