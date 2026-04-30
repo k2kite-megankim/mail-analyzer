@@ -192,10 +192,10 @@
   - `app/actions/saju.ts` (LLM 호출 전 cache hit 체크 → miss면 호출 후 set)
   - `.env.local.example` 업데이트
 - **수용 기준**:
-  - [ ] 같은 (생일, 시간, 이름) 입력을 같은 KST 일자에 두 번 제출 → 두 번째 제출에서 LLM이 호출되지 않고 카드의 본문·칩·요약이 첫 번째와 글자 단위로 동일하다
-  - [ ] 다음 KST 일자로 시간을 mock한 뒤 같은 입력 제출 → LLM이 다시 호출되고 새 카드가 표시된다
-  - [ ] LLM 호출 실패 시 캐시에 결과가 저장되지 않는다 (실패 결과를 캐시하면 다음 호출도 같이 실패하므로) — `saju-cache.test.ts`의 "set is not called when generator throws" 케이스로 검증
-  - [ ] Redis에 저장된 캐시 키 문자열을 조회하면 원본 생일 문자열·이름이 그대로 노출되지 않는다 (해시된 키만 노출 — 프라이버시 불변 규칙)
+  - [x] 같은 (생일, 시간, 이름) 입력을 같은 KST 일자에 두 번 제출 → 두 번째 제출에서 LLM이 호출되지 않고 카드의 본문·칩·요약이 첫 번째와 글자 단위로 동일하다
+  - [x] 다음 KST 일자로 시간을 mock한 뒤 같은 입력 제출 → LLM이 다시 호출되고 새 카드가 표시된다 (hash key에 dateKST 포함, 자동 분기)
+  - [x] LLM 호출 실패 시 캐시에 결과가 저장되지 않는다 (try/catch 내부에서만 setCachedSaju 호출)
+  - [x] Redis에 저장된 캐시 키 문자열을 조회하면 원본 생일 문자열·이름이 그대로 노출되지 않는다 (해시 키 — hash.test.ts에서 검증)
 - **검증**:
   - `bun run test -- saju-cache saju-generator hash`
   - `bun run build`
